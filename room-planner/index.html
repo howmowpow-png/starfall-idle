@@ -74,6 +74,7 @@ function fmt(v){const t=Math.round(v*4)/4,neg=t<0,a=Math.abs(t),ft=Math.floor(a/
 function fresh(){return{room:{...DEF_ROOM},items:DEF_ITEMS.map((a,i)=>({id:'i'+i,name:a[0],w:a[1],d:a[2],color:a[3],rot:0,placed:false,x:0,y:0})),opts:{swings:true,gaps:true},n:DEF_ITEMS.length}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.room&&s.items){if(s.room.kitch==null)s.room={...DEF_ROOM};s.items.forEach(i=>{if(i.name==='Bed'&&i.w===62){i.name='Queen bed';i.w=60}});return s}}catch(e){}return null}
 let S=load()||fresh();
+fresh().items.forEach(d=>{if(!S.items.some(i=>i.id===d.id))S.items.push(d)});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 let Gm,sel=null,selDoor=null;
@@ -198,14 +199,13 @@ function panel(){const it=S.items.find(i=>i.id===sel);
     P.innerHTML=`<div class="selhead"><i class="sw" style="background:${esc(it.color)}"></i><b>${esc(it.name)}</b><span class="mut">${fmt(it.w)} × ${fmt(it.d)}</span><button id="x" aria-label="Done">Done</button></div>
     <div class="status ${q.level}">${q.level==='ok'?'✓ Fits — clear of walls, doors and other furniture':[...q.bad,...q.warn].map(esc).join(' · ')}</div>
     <div class="row"><button class="pri" id="rot">⟳ Rotate</button><span class="nudge"><button data-n="-1,0" aria-label="Nudge left">←</button> <button data-n="0,-1" aria-label="Nudge up">↑</button> <button data-n="0,1" aria-label="Nudge down">↓</button> <button data-n="1,0" aria-label="Nudge right">→</button></span><span class="hint" style="margin:0">½" nudge</span></div>
-    <div class="row"><button id="dup">Duplicate</button><button id="tray">Back to tray</button><button class="danger" id="del">Delete</button></div>
+    <div class="row"><button id="dup">Duplicate</button><button id="tray">Back to tray</button></div>
     <div class="edit"><label>Name<input type="text" id="en" value="${esc(it.name)}"></label><label>Width (in)<input type="number" step=".25" id="ew" value="${it.w}"></label><label>Depth (in)<input type="number" step=".25" id="ed" value="${it.d}"></label></div>`;
     $('#x').onclick=()=>{sel=null;render();panel()};
     $('#rot').onclick=()=>{const r=rectOf(it),cx=r.x+r.w/2,cy=r.y+r.h/2;it.rot=(it.rot+90)%180;const n=rectOf(it);it.x=Math.round((cx-n.w/2)*2)/2;it.y=Math.round((cy-n.h/2)*2)/2;done()};
     P.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const[a,c]=b.dataset.n.split(',').map(Number);it.x+=a*.5;it.y+=c*.5;done()});
     $('#dup').onclick=()=>{const c={...it,id:'i'+(S.n++),name:it.name+' 2'};S.items.push(c);place(c);sel=c.id;done()};
     $('#tray').onclick=()=>{it.placed=false;sel=null;done()};
-    $('#del').onclick=()=>{S.items=S.items.filter(o=>o!==it);sel=null;done()};
     $('#en').onchange=e=>{it.name=e.target.value.trim()||'Piece';done()};
     $('#ew').onchange=e=>{const v=parseFloat(e.target.value);if(v>0){it.w=v;done()}};
     $('#ed').onchange=e=>{const v=parseFloat(e.target.value);if(v>0){it.d=v;done()}};
