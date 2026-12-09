@@ -15,3 +15,7 @@ Every balance number (rates, costs, HP curve, timers, rewards) is in the `CONFIG
 ## Debug panel
 
 Settings → tap the version label 5 times.
+
+## Other games in this repo
+
+- [Tiny Planet Defense](games/tiny-planet-defense/): defend a little planet from asteroid waves, tap rocks, buy permanent upgrades. Built for CrazyGames, GameDistribution and Poki (ads through Yes2SDK, still to be wired in).
